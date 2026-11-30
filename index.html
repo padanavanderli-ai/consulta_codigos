@@ -337,7 +337,7 @@ var lm=r.headers.get("Last-Modified");return r.arrayBuffer().then(function(b){va
 
 function modal(build){var ov=el("div","ov"),m=el("div","mod");ov.appendChild(m);
 ov.addEventListener("click",function(e){if(e.target===ov)ov.remove()});document.body.appendChild(ov);build(m,function(){ov.remove()});return ov}
-function field(m,label,type,val){m.appendChild(el("label","",label));var i=el("input");i.type=type;if(val)i.value=val;m.appendChild(i);return i}
+function field(m,label,type,val){m.appendChild(el("label","",label));var i=el("input");i.type=type;if(type==="password"){i.autocomplete="new-password";i.name="f"+Math.random().toString(36).slice(2)}if(val)i.value=val;m.appendChild(i);return i}
 function openUpload(){modal(function(m,close){
 var first=!PW;
 m.appendChild(el("h3","",first?"Definir senha de acesso":"Área restrita"));
@@ -371,11 +371,11 @@ if(np&&np.value){if(np.value.length<6){say("A nova senha precisa ter ao menos 6 
 ok.disabled=true;say("Lendo arquivo…");var d;
 F.arrayBuffer().then(function(buf){d=parse(buf);say("Criptografando "+d.a.length.toLocaleString("pt-BR")+" itens…");return encrypt(d,pwf)})
 .then(function(out){DATA=d;PW=pwf;try{sessionStorage.setItem("pw",pwf)}catch(e){}build();search();
-var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
+var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
 if(R&&T){say("Publicando no GitHub…");
-return publish(R,T,out).then(function(){ls("repo",R);ls("tok",T);say("Publicado ("+sz+")! O site atualiza em 1 a 2 minutos para todos."+info,"ok")})
-.catch(function(e){download(out);say("Não foi possível publicar: "+e.message+" O dados.enc foi baixado para envio manual."+info,"err")})}
-download(out);say("dados.enc gerado ("+sz+") e baixado. Envie-o ao repositório no lugar do anterior."+info,"ok")})
+return publish(R,T,out).then(function(){ls("repo",R);ls("tok",T);say("Publicado ("+sz+")! O site atualiza em 1 a 2 minutos para todos."+pwNote+info,"ok")})
+.catch(function(e){download(out);say("Não foi possível publicar: "+e.message+" O dados.enc foi baixado para envio manual."+pwNote+info,"err")})}
+download(out);say("dados.enc gerado ("+sz+") e baixado. Envie-o ao repositório no lugar do anterior."+pwNote+info,"ok")})
 .catch(function(e){say("Erro: "+e.message,"err")}).then(function(){ok.disabled=false})}})}
 document.getElementById("upBtn").onclick=openUpload;
 var root=document.documentElement,thb=document.getElementById("th");
