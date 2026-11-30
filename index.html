@@ -314,14 +314,15 @@ var out=new Uint8Array(34+ct.byteLength);out.set(MAGIC,0);out[5]=comp?1:0;out.se
 function decrypt(buf,pw){var b=new Uint8Array(buf),i;for(i=0;i<5;i++)if(b[i]!==MAGIC[i])return Promise.reject(new Error("formato"));
 var flag=b[5],salt=b.slice(6,22),iv=b.slice(22,34),ct=b.slice(34);
 return ckey(pw,salt).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},k,ct)}).then(function(p){var u=new Uint8Array(p);return flag?gz(u,false):u}).then(function(u){return JSON.parse(new TextDecoder().decode(u))})}
+function tryPw(v){return decrypt(ENC,v).then(function(d){return {d:d,pw:v}}).catch(function(e){var t=v.trim();if(t&&t!==v)return decrypt(ENC,t).then(function(d){return {d:d,pw:t}});throw e})}
 function unlockFlow(){var saved="";try{saved=sessionStorage.getItem("pw")||""}catch(e){}
 function ok(d,pw){DATA=d;PW=pw;try{sessionStorage.setItem("pw",pw)}catch(e){}build();search()}
 function ask(){app.textContent="";var ov=el("div","lock"),bx=el("div","mod");ov.appendChild(bx);
 bx.appendChild(el("h3","","Acesso restrito"));bx.appendChild(el("p","","Informe a senha para consultar a base."));
-var i=el("input");i.type="password";i.placeholder="Senha";i.autocomplete="current-password";bx.appendChild(i);
+var i=el("input");i.type="password";i.placeholder="Senha";i.autocomplete="new-password";i.name="acesso"+Date.now();i.value="";bx.appendChild(i);var tg=el("button","ghost","Mostrar senha");tg.type="button";tg.style.cssText="margin-top:8px;padding:5px 12px;font-size:12px";tg.onclick=function(){var h=i.type==="password";i.type=h?"text":"password";tg.textContent=h?"Ocultar senha":"Mostrar senha"};bx.appendChild(tg);
 var m=el("div","msg"),b=el("button","","Entrar");b.type="button";bx.appendChild(m);bx.appendChild(b);document.body.appendChild(ov);i.focus();
 function go(){if(!i.value)return;b.disabled=true;m.className="msg";m.textContent="Verificando…";
-decrypt(ENC,i.value).then(function(d){ov.remove();ok(d,i.value)}).catch(function(){m.className="msg err";m.textContent="Senha incorreta.";b.disabled=false;i.select()})}
+tryPw(i.value).then(function(x){ov.remove();ok(x.d,x.pw)}).catch(function(){m.className="msg err";m.textContent="Senha incorreta.";b.disabled=false;i.select()})}
 b.onclick=go;i.addEventListener("keydown",function(e){if(e.key==="Enter")go()})}
 if(saved)decrypt(ENC,saved).then(function(d){ok(d,saved)}).catch(ask);else ask()}
 function load(){app.textContent="";app.appendChild(el("div","empty","Carregando dados…"));
@@ -382,7 +383,7 @@ function setTheme(t){root.setAttribute("data-theme",t);thb.textContent=t==="dark
 var sv="";try{sv=localStorage.getItem("tema")||""}catch(e){}
 setTheme(sv==="light"?"light":"dark");
 thb.onclick=function(){setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark")};
-var AVISO="Verifique a data de atualização";
+var AVISO="O site da ANS está intermitente";
 (function(){var t=document.getElementById("tick"),k=document.getElementById("trk");if(!AVISO){return}
 var g=0,i,j;for(g=0;g<2;g++){var w=document.createElement("div");w.style.display="inline-flex";for(j=0;j<8;j++){var sp=document.createElement("span");sp.textContent=AVISO;w.appendChild(sp)}k.appendChild(w)}
 t.hidden=false})();
