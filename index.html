@@ -133,6 +133,11 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 .finfo span{font-size:10.5px;color:var(--muted);padding:3px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
 .finfo span:empty{display:none}
 .fcred{margin-top:10px;font-size:11px}
+.tick{font-size:13px}
+.trk{padding:9px 0}
+.trk .k-info{font-weight:600;letter-spacing:.015em}
+.trk .k-info::before{display:inline-block;content:"";width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.9}
+.trk span{padding:0 34px}
 </style>
 </head>
 <body>
@@ -153,7 +158,7 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 <div id="app"></div>
 <footer><button id="upBtn" class="ghost" type="button">Upload</button>
 <div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="nxt"></span><span id="rolinfo"></span></div>
-<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 30.11.2026-d</div></footer>
+<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 30.11.2026-e</div></footer>
 </div>
 <script id="payload" type="application/json">{"u":"","a":[],"b":[]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -413,7 +418,7 @@ try{dis=sessionStorage.getItem("tkx")||""}catch(e){}
 k.textContent="";if(!m.length||dis===sig){t.hidden=true;return}
 var reps=Math.max(2,Math.ceil(7/m.length)),g,j,i,wd;
 for(g=0;g<2;g++){var w=document.createElement("div");w.style.display="inline-flex";
-for(j=0;j<reps;j++)for(i=0;i<m.length;i++){var sp=document.createElement("span");sp.className="k-"+m[i].t;var lb=document.createElement("b");lb.textContent=TKL[m[i].t]||"INFO";sp.appendChild(lb);sp.appendChild(document.createTextNode(m[i].x));w.appendChild(sp)}
+for(j=0;j<reps;j++)for(i=0;i<m.length;i++){var sp=document.createElement("span");sp.className="k-"+m[i].t;if(m[i].t!=="info"){var lb=document.createElement("b");lb.textContent=TKL[m[i].t]||"AVISO";sp.appendChild(lb)}sp.appendChild(document.createTextNode(m[i].x));w.appendChild(sp)}
 k.appendChild(w);if(!wd)wd=w}
 t.hidden=false;k.style.animationDuration=Math.max(20,Math.round(wd.offsetWidth/(window.innerWidth<560?38:50)))+"s";
 document.getElementById("tkx").onclick=function(){t.hidden=true;try{sessionStorage.setItem("tkx",sig)}catch(e){}}}
