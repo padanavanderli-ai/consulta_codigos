@@ -153,7 +153,7 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 <div id="app"></div>
 <footer><button id="upBtn" class="ghost" type="button">Upload</button>
 <div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="nxt"></span><span id="rolinfo"></span></div>
-<div class="fcred">Dados atualizados pelo gestor da ferramenta</div></footer>
+<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 30.11.2026-d</div></footer>
 </div>
 <script id="payload" type="application/json">{"u":"","a":[],"b":[]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -398,7 +398,7 @@ function setTheme(t){root.setAttribute("data-theme",t);thb.textContent=t==="dark
 var sv="";try{sv=localStorage.getItem("tema")||""}catch(e){}
 setTheme(sv==="light"?"light":"dark");
 thb.onclick=function(){setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark")};
-var AVISOS=[{t:"warn",x:"O site da ANS está intermitente"}];
+var AVISOS=[];
 var TKL={warn:"AVISO",info:"INFO",new:"NOVIDADE"};
 function tickerMsgs(){var m=AVISOS.filter(function(a){return a&&a.x}).slice();
 if(DATA&&DATA.u){var d=new Date(DATA.u);if(!isNaN(d))m.push({t:"info",x:"Base atualizada em "+d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})}
@@ -406,7 +406,7 @@ return m}
 function upcoming(){var h=new Date().toISOString().slice(0,10),lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),n=0;
 Object.keys(chg).forEach(function(k){if(chg[k].some(function(x){return x.d>h&&x.d<=lim}))n++});return n}
 function renderInfo(){var c=document.getElementById("cnt2"),x=document.getElementById("nxt"),n=upcoming();
-c.textContent=rows.length?rows.length.toLocaleString("pt-BR")+" itens · "+DATA.b.length.toLocaleString("pt-BR")+" alterações de vigência":"";
+c.textContent=rows.length?rows.length.toLocaleString("pt-BR")+(rows.length===1?" item · ":" itens · ")+DATA.b.length.toLocaleString("pt-BR")+(DATA.b.length===1?" alteração de vigência":" alterações de vigência"):"";
 x.textContent=n?n.toLocaleString("pt-BR")+(n===1?" procedimento muda":" procedimentos mudam")+" de valor nos próximos 30 dias":""}
 function renderTicker(){var t=document.getElementById("tick"),k=document.getElementById("trk"),m=tickerMsgs(),sig=m.map(function(a){return a.t+a.x}).join("|"),dis="";
 try{dis=sessionStorage.getItem("tkx")||""}catch(e){}
