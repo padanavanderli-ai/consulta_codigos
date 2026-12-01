@@ -137,6 +137,12 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 .trk .k-info{font-weight:600;letter-spacing:.015em}
 .trk .k-info::before{display:inline-block;content:"";width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.9}
 .trk span{padding:0 34px}
+.finfo{display:block;text-align:center;margin:18px auto 0;max-width:820px;line-height:1.7}
+.finfo span{font-size:9.5px;padding:0;border:0;border-radius:0;background:transparent;color:var(--muted);opacity:.9}
+.finfo span:not(:empty)~span:not(:empty)::before{content:"·";margin:0 7px}
+.lgpd{max-width:780px;margin:10px auto 0;padding-top:10px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.6;color:var(--muted);text-align:center}
+.lgpd b{color:var(--ink);font-weight:700}
+.fcred{font-size:9.5px;opacity:.85}
 </style>
 </head>
 <body>
@@ -156,8 +162,9 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 <div class="meta"><span id="count"></span></div>
 <div id="app"></div>
 <footer><button id="upBtn" class="ghost" type="button">Upload</button>
-<div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="nxt"></span><span id="rolinfo"></span></div>
-<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 30.11.2026-f</div></footer>
+<div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="rolinfo"></span></div>
+<div class="lgpd"><b>Acesso Restrito e Confidencial:</b> Uso estritamente profissional e exclusivo para usuários autorizados. Proibida a divulgação, captura de tela, cópia ou compartilhamento de informações, sob pena de sanções legais e administrativas (Leis nº 9.279/96, nº 9.609/98 e LGPD).</div>
+<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 01.12.2026-h</div></footer>
 </div>
 <script id="payload" type="application/json">{"u":"","a":[],"b":[]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -185,7 +192,7 @@ if(!toks.length){res=[]}else{
 res=rows.filter(function(r){return toks.every(function(t){return r._n.indexOf(t)>-1})});
 res.sort(function(a,b){var ca=norm(a.COD_SISAU),cb=norm(b.COD_SISAU);return (cb===q)-(ca===q)||(cb.indexOf(q)===0)-(ca.indexOf(q)===0)})}
 render(res,toks.length>0)}
-var DUT_URL="https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos/anexo_ii_dut_2021_rn_465-2021_rn683-2026.pdf",ROL_WEB="https://www.ans.gov.br/ROL-web/",ROL=null;
+var DUT_URL="https://www.gov.br/ans/pt-br/acesso-a-informacao/participacao-da-sociedade/atualizacao-do-rol-de-procedimentos/anexo_ii_dut_2021_rn_465-2021_rn683-2026.pdf",ROL_WEB="https://www.ans.gov.br/ROL-web/",ROL=null,ROLNAO={};
 var M={hon:{k:"hon",t:"HONORÁRIOS PROFISSIONAIS"},vac:{k:"vac",t:"VACINAS"},hos:{k:"hos",t:"SERVIÇOS HOSPITALARES"},odo:{k:"odo",t:"ODONTOLOGIA"},opm:{k:"opm",t:"OPME"},ae:{k:"ae",t:"ASSIST ESPECIAL"},med:{k:"med",t:"MEDICAMENTOS"},o:{k:"o",t:"OUTROS"}};
 function modalidade(c){var s=String(c==null?"":c).trim();if(!/^\d+$/.test(s))return M.o;var n=parseInt(s,10);
 if(n>=1000000&&n<=63999999)return M.hon;if(n>=64000000&&n<=64999999)return M.vac;if(n>=70000000&&n<=79999999)return M.hos;
@@ -252,34 +259,45 @@ cb=("00000000"+cb).slice(-8);
 function lk(t){var p=el("p"),a=el("a","",t);a.href=ROL_WEB;a.target="_blank";a.rel="noopener";p.appendChild(a);return p}
 if(!ROL){w.appendChild(el("p","","Base do Rol da ANS não carregada (arquivo rol_ans.xlsx)."));w.appendChild(lk("Consultar no Buscador do Rol (ANS) ↗"));return w}
 var hits=ROL[cb];
-if(!hits){var p0=el("p");p0.appendChild(el("span","tag p","Não localizado no Rol"));p0.appendChild(document.createTextNode("CBHPM "+cb));w.appendChild(p0);w.appendChild(lk("Conferir no Buscador do Rol (ANS) ↗"));return w}
-var p1=el("p");p1.appendChild(el("span","tag v","Consta no Rol da ANS"));p1.appendChild(document.createTextNode("CBHPM "+cb));w.appendChild(p1);
-hits.slice(0,3).forEach(function(h){var it=el("div","it");
+if(!hits){var p0=el("p");
+if(ROLNAO[cb]){p0.appendChild(el("span","tag p","Não consta no Rol"));p0.appendChild(document.createTextNode("O código "+cb+" existe na terminologia da ANS, mas não está correlacionado a nenhum procedimento do Rol."))}
+else{p0.appendChild(el("span","tag p","Código não localizado"));p0.appendChild(document.createTextNode("O código "+cb+" não aparece na tabela de correlação da ANS."))}
+w.appendChild(p0);w.appendChild(lk("Conferir no Buscador do Rol (ANS) ↗"));return w}
+var p1=el("p");p1.appendChild(el("span","tag v","Consta no Rol da ANS"));p1.appendChild(document.createTextNode("Código "+cb));w.appendChild(p1);
+hits.slice(0,4).forEach(function(h){var it=el("div","it");
 if(h.n){var pn=el("p");pn.appendChild(el("b","",h.n));it.appendChild(pn)}
 if(h.f.length){var pf=el("p");h.f.forEach(function(f){pf.appendChild(el("span","fl",f))});it.appendChild(pf)}
-var pd=el("p"),dn=String(h.d||"").trim();
-if(/^https?:\/\//i.test(dn)){var a1=el("a","","Abrir DUT ↗");a1.href=dn;a1.target="_blank";a1.rel="noopener";pd.appendChild(document.createTextNode("DUT: "));pd.appendChild(a1)}
-else if(/\d/.test(dn)){var a2=el("a","","DUT nº "+dn.replace(/\D/g,"")+" — Anexo II (ANS) ↗");a2.href=DUT_URL;a2.target="_blank";a2.rel="noopener";pd.appendChild(document.createTextNode("Diretriz de Utilização: "));pd.appendChild(a2)}
+if(h.rn){it.appendChild(el("p","","Alteração pela RN "+h.rn))}
+var pd=el("p"),nums=String(h.d==null?"":h.d).match(/\d+/g);
+if(nums){var a2=el("a","","DUT nº "+nums.join(", ")+" — Anexo II (ANS) ↗");a2.href=DUT_URL;a2.target="_blank";a2.rel="noopener";pd.appendChild(document.createTextNode("Diretriz de Utilização: "));pd.appendChild(a2)}
 else pd.appendChild(document.createTextNode("Sem Diretriz de Utilização (DUT)"));
 it.appendChild(pd);w.appendChild(it)});
+if(hits.length>4)w.appendChild(el("p","","e mais "+(hits.length-4)+" procedimento(s) do Rol correlacionado(s) a este código."));
 w.appendChild(lk("Conferir no Buscador do Rol (ANS) ↗"));return w}
 function fixRef(ws){var mr=0,mc=0,k,c;for(k in ws){if(k.charAt(0)==="!")continue;c=XLSX.utils.decode_cell(k);if(c.r>mr)mr=c.r;if(c.c>mc)mc=c.c}ws["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mr,c:mc}})}
-function parseRol(buf){var wb=XLSX.read(buf,{type:"array"}),map={},n=0;
-wb.SheetNames.forEach(function(sn){var ws=wb.Sheets[sn];fixRef(ws);var A=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),hr=-1,i,j;
-for(i=0;i<Math.min(A.length,40)&&hr<0;i++){if(A[i].some(function(c){return /tuss|cbhpm/.test(norm(c))})&&A[i].some(function(c){return /procedimento|termin|descri/.test(norm(c))||/^dut/.test(norm(c))}))hr=i}
-if(hr<0)return;var H=A[hr].map(norm);
+function parseRol(buf){var wb=XLSX.read(buf,{type:"array"}),map={},nao={},n=0,pub="";
+wb.SheetNames.forEach(function(sn){var ws=wb.Sheets[sn];fixRef(ws);var A=XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),hr=-1,i;
+for(i=0;i<Math.min(A.length,40)&&hr<0;i++){var N=A[i].map(norm);
+if(N.some(function(c){return c==="codigo"})&&N.some(function(c){return c==="procedimento"||c==="dut"}))hr=i}
+if(hr<0)return;
+for(i=0;i<hr;i++){var tx=A[i].join(" "),mm=tx.match(/publica[^\d]*(\d{2}\/\d{2}\/\d{4})/i);if(mm&&!pub)pub=mm[1]}
+var H=A[hr].map(norm);
 function fi(fn){for(var q=0;q<H.length;q++)if(fn(H[q]))return q;return -1}
-var cc=fi(function(h){return /cod/.test(h)&&/(tuss|cbhpm)/.test(h)});if(cc<0)cc=fi(function(h){return /cod/.test(h)});if(cc<0)cc=fi(function(h){return /tuss|cbhpm/.test(h)});
-var cn=fi(function(h){return /rol/.test(h)&&/(procedimento|descri)/.test(h)});if(cn<0)cn=fi(function(h){return /procedimento|descri|termin/.test(h)});
-var cd=fi(function(h){return /dut/.test(h)}),fl={};["od","amb","hco","hso","ref","pac"].forEach(function(f){var q=fi(function(h){return h===f});if(q>=0)fl[f]=q});
-if(cc<0)return;
+var cc=fi(function(h){return h==="codigo"}),cn=fi(function(h){return h==="procedimento"}),cs=fi(function(h){return /correlacao/.test(h)}),
+cd=fi(function(h){return h==="dut"}),cr=fi(function(h){return /resolucao/.test(h)}),fl={};
+["od","amb","hco","hso","ref","pac"].forEach(function(f){var q=fi(function(h){return h===f});if(q>=0)fl[f]=q});
 for(i=hr+1;i<A.length;i++){var row=A[i],code=String(row[cc]).replace(/\D/g,"");if(code.length<5)continue;code=("00000000"+code).slice(-8);
-var f=[];for(var k in fl){var v=String(row[fl[k]]).trim();if(v&&v!=="0"&&norm(v)!=="nao")f.push(k.toUpperCase())}
-(map[code]=map[code]||[]).push({n:cn>=0?String(row[cn]).trim():"",f:f,d:cd>=0?row[cd]:""});n++}});
-if(!n)throw new Error("estrutura do arquivo não reconhecida");return {map:map,n:n}}
+if(cs>=0&&!/^s/.test(norm(row[cs]))){nao[code]=1;continue}
+var f=[];for(var k in fl){var v=String(row[fl[k]]).trim();if(v&&v!=="0"&&v!=="---"&&norm(v)!=="nao")f.push(/^(od|amb|hco|hso|ref|pac)$/i.test(v)?v.toUpperCase():k.toUpperCase())}
+var rn=cr>=0?String(row[cr]).replace(/\s*\n\s*/g,", ").trim():"";if(rn==="---")rn="";
+var nm=cn>=0?String(row[cn]).trim():"";if(nm==="---")nm="";
+(map[code]=map[code]||[]).push({n:nm,f:f,d:cd>=0?row[cd]:"",rn:rn});n++}});
+if(!n)throw new Error("estrutura do arquivo não reconhecida");
+Object.keys(map).forEach(function(c){delete nao[c]});
+return {map:map,nao:nao,n:n,pub:pub}}
 function loadRol(){var ri=document.getElementById("rolinfo");
 fetch("rol_ans.xlsx?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("não encontrado");return r.arrayBuffer()})
-.then(function(b){var x=parseRol(b);ROL=x.map;ri.textContent="Rol ANS: "+Object.keys(ROL).length.toLocaleString("pt-BR")+" códigos"})
+.then(function(b){var x=parseRol(b);ROL=x.map;ROLNAO=x.nao;ri.textContent="Rol ANS: "+Object.keys(ROL).length.toLocaleString("pt-BR")+" códigos"+(x.pub?" · publicado em "+x.pub:"")})
 .catch(function(e){ROL=null;ri.textContent="Rol ANS: indisponível"})}
 function openDetail(r){modal(function(m,close){
 m.classList.add("wide");
@@ -302,7 +320,7 @@ m.appendChild(sc)})}
 function render(res,has){
 app.textContent="";var cnt=document.getElementById("count");
 if(!rows.length){cnt.textContent="";app.appendChild(el("div","empty","Nenhum dado carregado ainda."));return}
-if(!has){cnt.textContent=rows.length.toLocaleString("pt-BR")+" itens e "+DATA.b.length.toLocaleString("pt-BR")+" alterações na base";app.appendChild(el("div","empty","Comece digitando um código ou descrição acima."));return}
+if(!has){cnt.textContent="";app.appendChild(el("div","empty","Comece digitando um código ou descrição acima."));return}
 cnt.textContent=res.length.toLocaleString("pt-BR")+" resultado(s)";
 if(!res.length){app.appendChild(el("div","empty","Nada encontrado. Tente outro termo."));return}
 res.slice(0,shown).forEach(function(r){app.appendChild(card(r))});
@@ -407,11 +425,8 @@ var TKL={warn:"AVISO",info:"INFO",new:"NOVIDADE"};
 function tickerMsgs(){var m=AVISOS.filter(function(a){return a&&a.x}).slice();
 if(DATA&&DATA.u){var d=new Date(DATA.u);if(!isNaN(d))m.push({t:"info",x:"Base atualizada em "+d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})}
 return m}
-function upcoming(){var h=new Date().toISOString().slice(0,10),lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),n=0;
-Object.keys(chg).forEach(function(k){if(chg[k].some(function(x){return x.d>h&&x.d<=lim}))n++});return n}
-function renderInfo(){var c=document.getElementById("cnt2"),x=document.getElementById("nxt"),n=upcoming();
-c.textContent=rows.length?rows.length.toLocaleString("pt-BR")+(rows.length===1?" item · ":" itens · ")+DATA.b.length.toLocaleString("pt-BR")+(DATA.b.length===1?" alteração de vigência":" alterações de vigência"):"";
-x.textContent=n?n.toLocaleString("pt-BR")+(n===1?" procedimento muda":" procedimentos mudam")+" de valor nos próximos 30 dias":""}
+function renderInfo(){var c=document.getElementById("cnt2");
+c.textContent=rows.length?rows.length.toLocaleString("pt-BR")+(rows.length===1?" item · ":" itens · ")+DATA.b.length.toLocaleString("pt-BR")+(DATA.b.length===1?" alteração de vigência":" alterações de vigência"):""}
 function renderTicker(){var t=document.getElementById("tick"),k=document.getElementById("trk"),m=tickerMsgs(),sig=m.map(function(a){return a.t+a.x}).join("|"),dis="";
 try{dis=sessionStorage.getItem("tkx")||""}catch(e){}
 k.textContent="";if(!m.length||dis===sig){t.hidden=true;return}
