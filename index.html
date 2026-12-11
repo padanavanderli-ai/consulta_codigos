@@ -143,6 +143,10 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 .lgpd{max-width:780px;margin:10px auto 0;padding-top:10px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.6;color:var(--muted);text-align:center}
 .lgpd b{color:var(--ink);font-weight:700}
 .fcred{font-size:9.5px;opacity:.85}
+.val .ctag{display:block;width:max-content;margin:6px 0 0 auto;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;color:var(--c2);background:color-mix(in srgb,var(--c2) 14%,transparent);border:1px solid color-mix(in srgb,var(--c2) 32%,transparent)}
+.cond{margin:10px 0 14px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--c2) 35%,transparent);border-left:4px solid var(--c2);border-radius:12px;background:color-mix(in srgb,var(--c2) 8%,transparent)}
+.cond h5{margin:0 0 4px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--c2)}
+.cond .row:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -164,7 +168,7 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 <footer><button id="upBtn" class="ghost" type="button">Upload</button>
 <div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="rolinfo"></span></div>
 <div class="lgpd"><b>Acesso Restrito e Confidencial:</b> Uso estritamente profissional e exclusivo para usuários autorizados. Proibida a divulgação, captura de tela, cópia ou compartilhamento de informações, sob pena de sanções legais e administrativas (Leis nº 9.279/96, nº 9.609/98 e LGPD).</div>
-<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 01.12.2026-h</div></footer>
+<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 01.12.2026-i</div></footer>
 </div>
 <script id="payload" type="application/json">{"u":"","a":[],"b":[]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -180,10 +184,14 @@ function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\
 function brl(v){if(v===""||v==null)return "";var n=typeof v==="number"?v:parseFloat(String(v).replace(/\./g,"").replace(",","."));return isNaN(n)?String(v):n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function dt(s){if(!s)return "—";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var cnd={};
+function ck(c){var d=String(c==null?"":c).trim();return /^\d+$/.test(d)&&d.length<8?("00000000"+d).slice(-8):d}
 function build(){
 rows=DATA.a.map(function(r){var o={};COLS.forEach(function(c,i){o[c]=r[i]});o._n=norm(o.COD_SISAU+" "+o.DESCRICAO+" "+o.COD_CBHPM+" "+o.EAN);return o});
 chg={};DATA.b.forEach(function(r){var k=String(r[0]).trim();(chg[k]=chg[k]||[]).push({d:r[1],v:r[2]})});
 Object.keys(chg).forEach(function(k){chg[k].sort(function(a,b){return a.d<b.d?1:-1})});
+cnd={};(DATA.c||[]).forEach(function(r){var k=ck(r[0]);(cnd[k]=cnd[k]||[]).push({c:r[1],v:r[2]})});
+rows.forEach(function(o){var l=cnd[ck(o.COD_SISAU)];if(l)o._n+=" "+norm(l.map(function(x){return x.c}).join(" "))});
 document.getElementById("upd").textContent=DATA.u?"Base atualizada em "+new Date(DATA.u).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";renderInfo();renderTicker();
 }
 function search(){
@@ -206,6 +214,7 @@ function card(r){
 var c=el("div","card click m-"+modalidade(r.COD_SISAU).k),t=el("div","top"),l=el("div"),v=el("div","val");
 l.appendChild(el("span","code",r.COD_SISAU));l.appendChild(mtag(r.COD_SISAU));l.appendChild(el("p","desc",r.DESCRICAO));
 v.appendChild(el("small","","Valor vigente"));v.appendChild(el("b","",mv(r)));
+(cnd[ck(r.COD_SISAU)]||[]).forEach(function(x){v.appendChild(el("span","ctag",x.c+": "+(brl(x.v)||x.v)))});
 t.appendChild(l);t.appendChild(v);c.appendChild(t);
 var list=chg[String(r.COD_SISAU).trim()];
 c.appendChild(el("div","hint",list?list.length+" alteração(ões) de vigência · clique para ver gráfico e detalhes":"Clique para ver detalhes"));
@@ -306,6 +315,9 @@ var x=el("button","ghost","Fechar");x.type="button";x.onclick=close;h.appendChil
 var dc=el("div","sec");dc.appendChild(el("h4","","Dados do procedimento (consulta 1)"));
 var cur=el("div");cur.appendChild(el("small","","Valor vigente  "));cur.appendChild(el("b","",mv(r)));
 cur.style.marginBottom="8px";dc.appendChild(cur);
+var cl=cnd[ck(r.COD_SISAU)];if(cl){var cbx=el("div","cond");cbx.appendChild(el("h5","","Valores por condição"));
+var r0=el("div","row");r0.appendChild(el("span","","Valor base"));r0.appendChild(el("b","",mv(r)));cbx.appendChild(r0);
+cl.forEach(function(x){var rw=el("div","row");rw.appendChild(el("span","",x.c));rw.appendChild(el("b","",brl(x.v)||String(x.v)));cbx.appendChild(rw)});dc.appendChild(cbx)}
 var dl=el("dl"),n=0;
 COLS.slice(2).forEach(function(k){var v=r[k];if(v===""||v==null||zero(v))return;n++;var d=el("div","f f-"+(FT[k]||"o")+(String(v).length>26?" fw":""));d.appendChild(el("dt","",LABEL[k]));d.appendChild(el("dd","",MONEY[k]?brl(v):v));dl.appendChild(d)});
 if(n)dc.appendChild(dl);dc.appendChild(ansBlock(r));m.appendChild(dc);
@@ -341,7 +353,9 @@ var s1=find("consulta1",0),s2=find("consulta2",1);if(!s1||!s2)throw new Error("O
 var R1=sheetRows(s1),R2=sheetRows(s2);var a=R1.map(function(o){return COLS.map(function(c){var v=pick(o,c);return v instanceof Date?fmtDate(v):(typeof v==="string"?v.trim():v)})}).filter(function(r){return String(r[0]).trim()!==""});
 var b=R2.map(function(o){return [String(pick(o,"COD_SISAU")).trim(),fmtDate(pick(o,"prov_data_vigencia")),pick(o,"VALOR")]}).filter(function(r){return r[0]!==""});
 if(!a.length)throw new Error("A aba consulta1 não tem linhas com COD_SISAU.");
-return {u:new Date().toISOString(),a:a,b:b,n1:R1.length,n2:R2.length}}
+var s3n=names.filter(function(x){return /^consulta3$|^condic/.test(norm(x))})[0],R3=s3n?sheetRows(wb.Sheets[s3n]):[];
+var c=R3.map(function(o){var cd=String(pick(o,"CONDICAO")||pick(o,"ESPECIALIDADE")||"").trim();return [String(pick(o,"COD_SISAU")).trim(),cd,pick(o,"VALOR")]}).filter(function(r){return r[0]!==""&&r[1]!==""&&r[2]!==""});
+return {u:new Date().toISOString(),a:a,b:b,c:c,n1:R1.length,n2:R2.length,n3:c.length}}
 var ITER=600000,MAGIC=[73,80,83,77,49],ENC=null,PW="";
 function ckey(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:ITER,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
 function gz(bytes,c){var st=new (c?CompressionStream:DecompressionStream)("gzip"),w=st.writable.getWriter();w.write(bytes);w.close();return new Response(st.readable).arrayBuffer().then(function(b){return new Uint8Array(b)})}
@@ -408,7 +422,7 @@ if(np&&np.value){if(np.value.length<6){say("A nova senha precisa ter ao menos 6 
 ok.disabled=true;say("Lendo arquivo…");var d;
 F.arrayBuffer().then(function(buf){d=parse(buf);say("Criptografando "+d.a.length.toLocaleString("pt-BR")+" itens…");return encrypt(d,pwf)})
 .then(function(out){DATA=d;PW=pwf;try{sessionStorage.setItem("pw",pwf)}catch(e){}build();search();
-var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
+var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+(d.n3?" · condições: "+d.n3.toLocaleString("pt-BR"):"")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
 if(R&&T){say("Publicando no GitHub…");
 return publish(R,T,out).then(function(){ls("repo",R);ls("tok",T);say("Publicado ("+sz+")! O site atualiza em 1 a 2 minutos para todos."+pwNote+info,"ok")})
 .catch(function(e){download(out);say("Não foi possível publicar: "+e.message+" O dados.enc foi baixado para envio manual."+pwNote+info,"err")})}
