@@ -147,6 +147,10 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 .cond{margin:10px 0 14px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--c2) 35%,transparent);border-left:4px solid var(--c2);border-radius:12px;background:color-mix(in srgb,var(--c2) 8%,transparent)}
 .cond h5{margin:0 0 4px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--c2)}
 .cond .row:last-child{border-bottom:0}
+.qline{margin:5px 0 0;font-size:11px;color:var(--muted)}
+.qbox{margin-top:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.qbox small{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ok)}
+.qbox b{font-size:16px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -168,7 +172,7 @@ dl>div.f{padding:7px 9px}dl>div.f dd{font-size:12.5px}dl>div.f dt{font-size:9.5p
 <footer><button id="upBtn" class="ghost" type="button">Upload</button>
 <div class="finfo" aria-label="Informações da base"><span id="upd"></span><span id="cnt2"></span><span id="rolinfo"></span></div>
 <div class="lgpd"><b>Acesso Restrito e Confidencial:</b> Uso estritamente profissional e exclusivo para usuários autorizados. Proibida a divulgação, captura de tela, cópia ou compartilhamento de informações, sob pena de sanções legais e administrativas (Leis nº 9.279/96, nº 9.609/98 e LGPD).</div>
-<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 01.12.2026-i</div></footer>
+<div class="fcred">Dados atualizados pelo gestor da ferramenta · versão 01.12.2026-k</div></footer>
 </div>
 <script id="payload" type="application/json">{"u":"","a":[],"b":[]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -184,12 +188,15 @@ function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\
 function brl(v){if(v===""||v==null)return "";var n=typeof v==="number"?v:parseFloat(String(v).replace(/\./g,"").replace(",","."));return isNaN(n)?String(v):n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function dt(s){if(!s)return "—";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var cnd={};
+var cnd={},qtd={};
+function qtyOf(r){if(modalidade(r.COD_SISAU).k!=="hon")return null;var v=qtd[ck(r.COD_SISAU)];return v>0?v:null}
+function fmtQ(v){return v.toLocaleString("pt-BR",{maximumFractionDigits:2})}
 function ck(c){var d=String(c==null?"":c).trim();return /^\d+$/.test(d)&&d.length<8?("00000000"+d).slice(-8):d}
 function build(){
 rows=DATA.a.map(function(r){var o={};COLS.forEach(function(c,i){o[c]=r[i]});o._n=norm(o.COD_SISAU+" "+o.DESCRICAO+" "+o.COD_CBHPM+" "+o.EAN);return o});
 chg={};DATA.b.forEach(function(r){var k=String(r[0]).trim();(chg[k]=chg[k]||[]).push({d:r[1],v:r[2]})});
 Object.keys(chg).forEach(function(k){chg[k].sort(function(a,b){return a.d<b.d?1:-1})});
+qtd={};(DATA.q||[]).forEach(function(r){qtd[ck(r[0])]=r[1]});
 cnd={};(DATA.c||[]).forEach(function(r){var k=ck(r[0]);(cnd[k]=cnd[k]||[]).push({c:r[1],v:r[2]})});
 rows.forEach(function(o){var l=cnd[ck(o.COD_SISAU)];if(l)o._n+=" "+norm(l.map(function(x){return x.c}).join(" "))});
 document.getElementById("upd").textContent=DATA.u?"Base atualizada em "+new Date(DATA.u).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";renderInfo();renderTicker();
@@ -212,7 +219,7 @@ function zero(v){return v!==""&&v!=null&&num(v)===0}
 function mv(r){var x=[r.VALOR,r.Valor_medicamento].filter(function(v){return v!==""&&v!=null&&!zero(v)})[0];return x===undefined?"—":brl(x)}
 function card(r){
 var c=el("div","card click m-"+modalidade(r.COD_SISAU).k),t=el("div","top"),l=el("div"),v=el("div","val");
-l.appendChild(el("span","code",r.COD_SISAU));l.appendChild(mtag(r.COD_SISAU));l.appendChild(el("p","desc",r.DESCRICAO));
+l.appendChild(el("span","code",r.COD_SISAU));l.appendChild(mtag(r.COD_SISAU));l.appendChild(el("p","desc",r.DESCRICAO));var qc=qtyOf(r);if(qc!==null)l.appendChild(el("p","qline","Qtde realizada em 2026: "+fmtQ(qc)));
 v.appendChild(el("small","","Valor vigente"));v.appendChild(el("b","",mv(r)));
 (cnd[ck(r.COD_SISAU)]||[]).forEach(function(x){v.appendChild(el("span","ctag",x.c+": "+(brl(x.v)||x.v)))});
 t.appendChild(l);t.appendChild(v);c.appendChild(t);
@@ -320,7 +327,9 @@ var r0=el("div","row");r0.appendChild(el("span","","Valor base"));r0.appendChild
 cl.forEach(function(x){var rw=el("div","row");rw.appendChild(el("span","",x.c));rw.appendChild(el("b","",brl(x.v)||String(x.v)));cbx.appendChild(rw)});dc.appendChild(cbx)}
 var dl=el("dl"),n=0;
 COLS.slice(2).forEach(function(k){var v=r[k];if(v===""||v==null||zero(v))return;n++;var d=el("div","f f-"+(FT[k]||"o")+(String(v).length>26?" fw":""));d.appendChild(el("dt","",LABEL[k]));d.appendChild(el("dd","",MONEY[k]?brl(v):v));dl.appendChild(d)});
-if(n)dc.appendChild(dl);dc.appendChild(ansBlock(r));m.appendChild(dc);
+if(n)dc.appendChild(dl);
+var qd=qtyOf(r);if(qd!==null){var qb=el("div","qbox");qb.appendChild(el("small","","Qtde realizada em 2026:"));qb.appendChild(el("b","",fmtQ(qd)));dc.appendChild(qb)}
+dc.appendChild(ansBlock(r));m.appendChild(dc);
 var list=chg[String(r.COD_SISAU).trim()],sc=el("div","sec");sc.appendChild(el("h4","","Tendência por vigência (consulta 2)"));
 if(!list){sc.appendChild(el("p","","Este item não possui alterações de vigência registradas."))}
 else{sc.appendChild(kpis(list));sc.appendChild(chart(list));var lg0=el("div","legend");[["var(--c1)","Primeiro registro / estável"],["var(--up)","Aumento"],["var(--down)","Redução"]].forEach(function(x){var sp=el("span");var i0=el("i");i0.style.background=x[0];sp.appendChild(i0);sp.appendChild(document.createTextNode(x[1]));lg0.appendChild(sp)});sc.appendChild(lg0);sc.appendChild(el("p","","Passe o mouse (ou toque) sobre o gráfico para ver data, valor e variação."));
@@ -355,7 +364,11 @@ var b=R2.map(function(o){return [String(pick(o,"COD_SISAU")).trim(),fmtDate(pick
 if(!a.length)throw new Error("A aba consulta1 não tem linhas com COD_SISAU.");
 var s3n=names.filter(function(x){return /^consulta3$|^condic/.test(norm(x))})[0],R3=s3n?sheetRows(wb.Sheets[s3n]):[];
 var c=R3.map(function(o){var cd=String(pick(o,"CONDICAO")||pick(o,"ESPECIALIDADE")||"").trim();return [String(pick(o,"COD_SISAU")).trim(),cd,pick(o,"VALOR")]}).filter(function(r){return r[0]!==""&&r[1]!==""&&r[2]!==""});
-return {u:new Date().toISOString(),a:a,b:b,c:c,n1:R1.length,n2:R2.length,n3:c.length}}
+var s4n=names.filter(function(x){return /^consulta4$/.test(norm(x))})[0],R4=s4n?sheetRows(wb.Sheets[s4n]):[],qm={};
+R4.forEach(function(o){var ks=Object.keys(o),kc=ks.filter(function(x){return /^cod/.test(norm(x))})[0],kq=ks.filter(function(x){return /^(qtde|quantidade)/.test(norm(x))})[0];
+if(kc===undefined||kq===undefined)return;var cod=ck(o[kc]),qv=num(o[kq]);if(cod!==""&&qv!==null)qm[cod]=(qm[cod]||0)+qv});
+var q=Object.keys(qm).map(function(k){return [k,qm[k]]});
+return {u:new Date().toISOString(),a:a,b:b,c:c,q:q,n1:R1.length,n2:R2.length,n3:c.length,n4:q.length}}
 var ITER=600000,MAGIC=[73,80,83,77,49],ENC=null,PW="";
 function ckey(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:ITER,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
 function gz(bytes,c){var st=new (c?CompressionStream:DecompressionStream)("gzip"),w=st.writable.getWriter();w.write(bytes);w.close();return new Response(st.readable).arrayBuffer().then(function(b){return new Uint8Array(b)})}
@@ -422,7 +435,7 @@ if(np&&np.value){if(np.value.length<6){say("A nova senha precisa ter ao menos 6 
 ok.disabled=true;say("Lendo arquivo…");var d;
 F.arrayBuffer().then(function(buf){d=parse(buf);say("Criptografando "+d.a.length.toLocaleString("pt-BR")+" itens…");return encrypt(d,pwf)})
 .then(function(out){DATA=d;PW=pwf;try{sessionStorage.setItem("pw",pwf)}catch(e){}build();search();
-var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+(d.n3?" · condições: "+d.n3.toLocaleString("pt-BR"):"")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
+var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+(d.n3?" · condições: "+d.n3.toLocaleString("pt-BR"):"")+(d.n4?" · quantidades: "+d.n4.toLocaleString("pt-BR"):"")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
 if(R&&T){say("Publicando no GitHub…");
 return publish(R,T,out).then(function(){ls("repo",R);ls("tok",T);say("Publicado ("+sz+")! O site atualiza em 1 a 2 minutos para todos."+pwNote+info,"ok")})
 .catch(function(e){download(out);say("Não foi possível publicar: "+e.message+" O dados.enc foi baixado para envio manual."+pwNote+info,"err")})}
