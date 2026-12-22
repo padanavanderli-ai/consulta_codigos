@@ -366,7 +366,7 @@ if(!a.length)throw new Error("A aba consulta1 não tem linhas com COD_SISAU.");
 var s3n=names.filter(function(x){return /^consulta\s*[_-]?3$|^condic/.test(norm(x))})[0],R3=s3n?sheetRows(wb.Sheets[s3n]):[];
 var c=R3.map(function(o){var cd=String(pick(o,"CONDICAO")||pick(o,"ESPECIALIDADE")||"").trim();return [String(pick(o,"COD_SISAU")).trim(),cd,pick(o,"VALOR")]}).filter(function(r){return r[0]!==""&&r[1]!==""&&r[2]!==""});
 var s4n=names.filter(function(x){return /^consulta\s*[_-]?4$/.test(norm(x))})[0],R4=s4n?sheetRows(wb.Sheets[s4n]):[],qm={};
-R4.forEach(function(o){var ks=Object.keys(o),kc=ks.filter(function(x){return /^cod/.test(norm(x))})[0],kq=ks.filter(function(x){return /^(qtd|qtde|qte|quantidade)/.test(norm(x))})[0],kv=ks.filter(function(x){var n=norm(x);return /^(valor|vlr|vl)/.test(n)&&/process/.test(n)})[0];
+R4.forEach(function(o){var ks=Object.keys(o),kc=ks.filter(function(x){return /^cod/.test(norm(x))})[0]||ks.filter(function(x){return /^(item|procedimento)/.test(norm(x))})[0],kq=ks.filter(function(x){return /^(qtd|qtde|qte|quantidade)/.test(norm(x))})[0],kv=ks.filter(function(x){var n=norm(x);return /^(valor|vlr|vl)/.test(n)&&/process/.test(n)})[0];
 if(kc===undefined||(kq===undefined&&kv===undefined))return;var cod=ck(o[kc]);if(cod==="")return;
 var qv=kq===undefined?null:num(o[kq]),vv=kv===undefined?null:num(o[kv]);if(qv===null&&vv===null)return;
 var e=qm[cod]||(qm[cod]={q:0,v:0});e.q+=qv||0;e.v+=vv||0});
@@ -467,7 +467,7 @@ for(j=0;j<reps;j++)for(i=0;i<m.length;i++){var sp=document.createElement("span")
 k.appendChild(w);if(!wd)wd=w}
 t.hidden=false;var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;k.style.animationDuration=Math.max(20,Math.round(wd.offsetWidth/(window.innerWidth<560?38:50)*(rm?1.6:1)))+"s";
 document.getElementById("tkx").onclick=function(){t.hidden=true;try{sessionStorage.setItem("tkx",sig)}catch(e){}}}
-var VERSAO="01.12.2026-n";
+var VERSAO="01.12.2026-o";
 (function(){var v=document.getElementById("ver");if(v)v.textContent=VERSAO;
 try{fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var VERSAO="([^"]+)"/);
 if(m&&m[1]!==VERSAO){try{if(sessionStorage.getItem("vchk")===m[1])return;sessionStorage.setItem("vchk",m[1])}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}).catch(function(){})}catch(e){}})();
