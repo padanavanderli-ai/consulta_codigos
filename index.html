@@ -190,7 +190,7 @@ function brl(v){if(v===""||v==null)return "";var n=typeof v==="number"?v:parseFl
 function dt(s){if(!s)return "—";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var cnd={},qtd={};
-function qtyOf(r){if(modalidade(r.COD_SISAU).k!=="hon")return null;var e=qtd[ck(r.COD_SISAU)];if(!e)return null;var q=e.q>0?e.q:null,v=e.v>0?e.v:null;return (q===null&&v===null)?null:{q:q,v:v}}
+function qtyOf(r){if(modalidade(r.COD_SISAU).k!=="hon")return null;var e=qtd[ck(r.COD_SISAU)];if(!e){var cb=String(r.COD_CBHPM==null?"":r.COD_CBHPM).replace(/\D/g,"");if(cb)e=qtd[ck(("00000000"+cb).slice(-8))]}if(!e)return null;var q=e.q>0?e.q:null,v=e.v>0?e.v:null;return (q===null&&v===null)?null:{q:q,v:v}}
 function fmtQ(v){return v.toLocaleString("pt-BR",{maximumFractionDigits:2})}
 function ck(c){var d=String(c==null?"":c).trim();return /^\d+$/.test(d)&&d.length<8?("00000000"+d).slice(-8):d}
 function build(){
@@ -363,15 +363,16 @@ var s1=find("consulta1",0),s2=find("consulta2",1);if(!s1||!s2)throw new Error("O
 var R1=sheetRows(s1),R2=sheetRows(s2);var a=R1.map(function(o){return COLS.map(function(c){var v=pick(o,c);return v instanceof Date?fmtDate(v):(typeof v==="string"?v.trim():v)})}).filter(function(r){return String(r[0]).trim()!==""});
 var b=R2.map(function(o){return [String(pick(o,"COD_SISAU")).trim(),fmtDate(pick(o,"prov_data_vigencia")),pick(o,"VALOR")]}).filter(function(r){return r[0]!==""});
 if(!a.length)throw new Error("A aba consulta1 não tem linhas com COD_SISAU.");
-var s3n=names.filter(function(x){return /^consulta3$|^condic/.test(norm(x))})[0],R3=s3n?sheetRows(wb.Sheets[s3n]):[];
+var s3n=names.filter(function(x){return /^consulta\s*[_-]?3$|^condic/.test(norm(x))})[0],R3=s3n?sheetRows(wb.Sheets[s3n]):[];
 var c=R3.map(function(o){var cd=String(pick(o,"CONDICAO")||pick(o,"ESPECIALIDADE")||"").trim();return [String(pick(o,"COD_SISAU")).trim(),cd,pick(o,"VALOR")]}).filter(function(r){return r[0]!==""&&r[1]!==""&&r[2]!==""});
-var s4n=names.filter(function(x){return /^consulta4$/.test(norm(x))})[0],R4=s4n?sheetRows(wb.Sheets[s4n]):[],qm={};
-R4.forEach(function(o){var ks=Object.keys(o),kc=ks.filter(function(x){return /^cod/.test(norm(x))})[0],kq=ks.filter(function(x){return /^(qtde|quantidade)/.test(norm(x))})[0],kv=ks.filter(function(x){var n=norm(x);return /^valor/.test(n)&&/process/.test(n)})[0];
+var s4n=names.filter(function(x){return /^consulta\s*[_-]?4$/.test(norm(x))})[0],R4=s4n?sheetRows(wb.Sheets[s4n]):[],qm={};
+R4.forEach(function(o){var ks=Object.keys(o),kc=ks.filter(function(x){return /^cod/.test(norm(x))})[0],kq=ks.filter(function(x){return /^(qtd|qtde|qte|quantidade)/.test(norm(x))})[0],kv=ks.filter(function(x){var n=norm(x);return /^(valor|vlr|vl)/.test(n)&&/process/.test(n)})[0];
 if(kc===undefined||(kq===undefined&&kv===undefined))return;var cod=ck(o[kc]);if(cod==="")return;
 var qv=kq===undefined?null:num(o[kq]),vv=kv===undefined?null:num(o[kv]);if(qv===null&&vv===null)return;
 var e=qm[cod]||(qm[cod]={q:0,v:0});e.q+=qv||0;e.v+=vv||0});
 var q=Object.keys(qm).map(function(k){return [k,qm[k].q,qm[k].v]});
-return {u:new Date().toISOString(),a:a,b:b,c:c,q:q,n1:R1.length,n2:R2.length,n3:c.length,n4:q.length}}
+var codes1={};a.forEach(function(r){codes1[ck(r[0])]=1});var n4m=q.filter(function(r){return codes1[r[0]]}).length;
+return {u:new Date().toISOString(),a:a,b:b,c:c,q:q,n1:R1.length,n2:R2.length,n3:c.length,n4:q.length,s4:!!s4n,n4m:n4m,h4:R4.length?Object.keys(R4[0]).join(", "):"",sn:names.join(", ")}}
 var ITER=600000,MAGIC=[73,80,83,77,49],ENC=null,PW="";
 function ckey(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:ITER,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
 function gz(bytes,c){var st=new (c?CompressionStream:DecompressionStream)("gzip"),w=st.writable.getWriter();w.write(bytes);w.close();return new Response(st.readable).arrayBuffer().then(function(b){return new Uint8Array(b)})}
@@ -438,7 +439,7 @@ if(np&&np.value){if(np.value.length<6){say("A nova senha precisa ter ao menos 6 
 ok.disabled=true;say("Lendo arquivo…");var d;
 F.arrayBuffer().then(function(buf){d=parse(buf);say("Criptografando "+d.a.length.toLocaleString("pt-BR")+" itens…");return encrypt(d,pwf)})
 .then(function(out){DATA=d;PW=pwf;try{sessionStorage.setItem("pw",pwf)}catch(e){}build();search();
-var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+(d.n3?" · condições: "+d.n3.toLocaleString("pt-BR"):"")+(d.n4?" · quantidades: "+d.n4.toLocaleString("pt-BR"):"")+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
+var qtxt=d.s4?(d.n4?" · quantidades: "+d.n4.toLocaleString("pt-BR")+" ("+d.n4m.toLocaleString("pt-BR")+" casam com a consulta1)":" ⚠ A aba consulta4 foi encontrada, mas sem linhas válidas (cabeçalhos lidos: "+d.h4+")."):" · aba consulta4 não encontrada (abas do arquivo: "+d.sn+")";var pwNote=(np&&np.value)?" ⚠ A senha de acesso foi ALTERADA para a nova senha informada.":(first?" Senha de acesso definida.":" Senha de acesso mantida (a mesma de antes).");var info=" Linhas lidas — consulta1: "+d.n1.toLocaleString("pt-BR")+" · consulta2: "+d.n2.toLocaleString("pt-BR")+(d.n3?" · condições: "+d.n3.toLocaleString("pt-BR"):"")+qtxt+".",sz=(out.length/1048576).toFixed(1).replace(".",",")+" MB",R=rp.value.trim(),T=tk.value.trim();
 if(R&&T){say("Publicando no GitHub…");
 return publish(R,T,out).then(function(){ls("repo",R);ls("tok",T);say("Publicado ("+sz+")! O site atualiza em 1 a 2 minutos para todos."+pwNote+info,"ok")})
 .catch(function(e){download(out);say("Não foi possível publicar: "+e.message+" O dados.enc foi baixado para envio manual."+pwNote+info,"err")})}
@@ -466,7 +467,7 @@ for(j=0;j<reps;j++)for(i=0;i<m.length;i++){var sp=document.createElement("span")
 k.appendChild(w);if(!wd)wd=w}
 t.hidden=false;var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;k.style.animationDuration=Math.max(20,Math.round(wd.offsetWidth/(window.innerWidth<560?38:50)*(rm?1.6:1)))+"s";
 document.getElementById("tkx").onclick=function(){t.hidden=true;try{sessionStorage.setItem("tkx",sig)}catch(e){}}}
-var VERSAO="01.12.2026-m";
+var VERSAO="01.12.2026-n";
 (function(){var v=document.getElementById("ver");if(v)v.textContent=VERSAO;
 try{fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/var VERSAO="([^"]+)"/);
 if(m&&m[1]!==VERSAO){try{if(sessionStorage.getItem("vchk")===m[1])return;sessionStorage.setItem("vchk",m[1])}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}).catch(function(){})}catch(e){}})();
